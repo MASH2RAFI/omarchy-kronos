@@ -22,7 +22,8 @@ omarchy-kronos/
 │   ├── ringmask.frag.qsb  # Compiled shader shipped with the plugin
 │   └── ringmask.frag.sha256  # Source hash, checked by tools/build-shaders.sh --check
 ├── tools/
-│   └── build-shaders.sh   # Rebuild / check the .qsb files
+│   ├── build-shaders.sh   # Rebuild / check the .qsb files
+│   └── test.js            # Plain-Node checks for the settings logic (node tools/test.js)
 ├── CHANGELOG.md
 ├── DateColumn.qml         # Shared date/weekday/AM-PM column
 ├── TimeCapsule.qml        # Minute/second pill capsule
@@ -30,6 +31,8 @@ omarchy-kronos/
 ├── PluginConfig.js        # Shared shell.json plugin entry helpers
 ├── SettingsPanel.qml      # GUI settings overlay (panel entry point)
 ├── SettingsSlider.qml     # Reusable labeled slider row for settings
+├── SliderPair.qml         # Two side-by-side settings sliders bound to draft keys
+├── ComponentCard.qml      # Bordered, titled card used on the Components tab
 ├── ColorField.qml         # Hex color override field + swatch for settings
 ├── FontDropdown.qml       # Scrollable font picker for settings
 ├── FontOptions.js         # Curated clock/label font lists
@@ -100,18 +103,18 @@ Common issues:
 | Clock under bar | Increase **Edge margin** or **Bar padding** (Monitors tab) |
 | Rings too large/small | **Ring diameter** or **Layout size** (General / Fonts & sizes) |
 | Wrong arc span | **Ring arc** on General tab; changing position resets arc to default |
-| Hour/date/subtime too large/small | **Fonts & sizes** tab |
+| Hour/date too large/small | **Fonts & sizes** tab |
 | Ring labels too large/small | **Ring label size** on Fonts & sizes tab |
 | High CPU / GPU usage | Turn on **Low power** or turn off the seconds ring — see [Performance](../README.md#performance) |
 | Rings missing, garbled, or `ring shader unavailable` in logs | Set `"renderer": "canvas"`; if the `.qsb` was edited, run `tools/build-shaders.sh` |
-| Clock misplaced or not clickable on one output | Set `"compactSurface": false` to use the pre-1.2 full-screen surface, and report the monitor setup |
 
 ## Architecture notes
 
-- **`Service.qml`** — one bottom-layer `PanelWindow` per monitor; reads normalized settings from `Clock.readSettings()` via a `cfg` object, sourced through a `ShellConfigWatcher` (see below); applies bar-aware placement and per-monitor layout scale. By default (`compactSurface`) the surface is only the clock plus its click padding, positioned by layer-shell anchors + margins (padding shrinks against an edge so margins never go negative, and the surface is capped at the output size); with `compactSurface: false` it is a full-screen surface and `placeClock()` positions the clock inside it. Right-click summons the settings panel.
+- **`Service.qml`** — one bottom-layer `PanelWindow` per monitor; reads normalized settings from `Clock.readSettings()` via a `cfg` object, sourced through a `ShellConfigWatcher` (see below); applies bar-aware placement and per-monitor layout scale. The surface is only the clock plus its click padding, positioned by layer-shell anchors + margins (padding shrinks against an edge so margins never go negative, and the surface is capped at the output size); it is re-mapped if the compositor closes it (monitor unplugged). Right-click summons the settings panel.
 - **`SettingsPanel.qml`** — panel entry point: four-tab overlay with live preview. Uses a single `draft` settings object updated through `patchDraft()` → `Clock.mergeSettings()` → `shell.updateEntryInline()`. Also reads its initial state through `ShellConfigWatcher` so reopening the panel never shows stale values.
 - **`ShellConfigWatcher.qml`** — works around a host limitation: the scoped shell object plugins receive (`services/PluginShellApi.qml` in the Omarchy shell) sets `barConfig` once at creation via a plain value (`barConfig: shell.publicBarConfig()`, not `Qt.binding(...)`), and that scoped object is cached for the plugin's whole lifetime keyed only by static capabilities — so it never reflects settings-panel edits made afterward, only a full shell restart does. This component reads `~/.config/omarchy/shell.json` directly with `watchChanges: true` instead, so both `Service.qml` and `SettingsPanel.qml` see edits within ~2 seconds with no restart.
 - **`SettingsSlider.qml`** — reusable labeled slider row (`import qs.Ui` for `PanelSlider`). Used on General, Fonts & sizes, and Components tabs. Same-directory QML components load by type name — no extra import line needed in the panel.
+- **`SliderPair.qml`** / **`ComponentCard.qml`** — Components-tab building blocks: `ComponentCard` is a titled bordered card whose children stack inside it; `SliderPair` is two `SettingsSlider`s bound to `draft[keyA]` / `draft[keyB]` that emit `patch(updates, save)` (`save` is false while dragging, true on release). A new per-component setting is one line in the card.
 - **`ColorField.qml`** — hex color override field: swatch + validated text input + an **Auto** button that clears back to `""` (theme-derived). Used throughout the Components tab.
 - **`ClockFace.qml`** — composes rings, hour/date column, and capsules. Layout/text scales are independent properties; ring arc comes from `Clock.layoutSpec(position, centerLayout, ringArcDegrees)`; per-component color/font overrides are merged in via `Theme.applyOverrides()`. Time has two rates: `timeMs` follows the ring tick (`Clock.tickIntervalMs`), while text, the date and the minute ring bind to the whole-second `secondMs`. The digital layout measures its text, and `Clock.clockGeometry()` grows the face's box wherever the drawn hour/date column (plus offsets) would spill past it, so edge placement never clips the clock.
 - **`RingCanvas.qml`** — ring dial front end with independent minute/second dot colors and label colors, separate `labelScale` (tick labels) and `chromeScale` (guide strokes), a `showLabels` toggle, and arc clipping via `arcFrom` / `arcTo`. A `Loader` picks the renderer from `renderer` and forwards every property to it; `repaint()` re-rasterises after geometry/colour/font changes and `tick()` runs on each clock tick.
@@ -123,3 +126,7 @@ Common issues:
 - **`FontDropdown.qml`** + **`FontOptions.js`** — scrollable font picker and curated font lists.
 - **`DateColumn.qml`** / **`TimeCapsule.qml`** — shared date block and MM/SS capsule widgets.
 
+
+## Tests
+
+`node tools/test.js` — plain Node, no dependencies. It checks that the manifest, `PluginConfig.defaultSettings()` and `ClockModel.readSettings()` agree on every default, settings round-trip through `settingsToEntry`, clamping, saved layouts and monitor selection. Run it after adding or changing a setting.

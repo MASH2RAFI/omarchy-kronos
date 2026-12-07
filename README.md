@@ -3,7 +3,7 @@
 <p align="center"><strong>A big, beautiful orbital clock for your Omarchy wallpaper.</strong></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0-7aa2f7?style=flat-square" alt="Version 1.2.0" />
+  <img src="https://img.shields.io/badge/version-1.2.1-7aa2f7?style=flat-square" alt="Version 1.2.1" />
   <img src="https://img.shields.io/badge/Omarchy-4.x-89b4fa?style=flat-square" alt="Omarchy 4.x" />
   <img src="https://img.shields.io/badge/Wayland-Quickshell-bb9af7?style=flat-square&logo=wayland&logoColor=white" alt="Wayland / Quickshell" />
   <img src="https://img.shields.io/badge/QML-41CD52?style=flat-square&logo=qt&logoColor=white" alt="QML" />
@@ -117,7 +117,6 @@ Add or edit the plugin entry in `~/.config/omarchy/shell.json`:
       "scale": 1,
       "hourScale": 0.75,
       "dateScale": 1,
-      "subtimeScale": 1,
       "ringLabelScale": 1,
       "position": "top-right",
       "centerLayout": "orbit",
@@ -159,7 +158,7 @@ The panel has four tabs with a **sticky live preview** at the top. Changes apply
 | Tab | Controls |
 |-----|----------|
 | **General** | Position, layout style, saved layouts (add/apply/rename/delete), ring diameter, ring spacing, **ring arc**, ring transparency, seconds ring toggle, **low power** toggle, ring colors, 24h/date toggles |
-| **Fonts & sizes** | Layout size, ring label size, hour/date/subtime/capsule sizes, hour & date font, ring label font |
+| **Fonts & sizes** | Layout size, ring label size, hour/date/capsule sizes, hour & date font, ring label font |
 | **Components** | Per-component color, font, visibility, and position (offset) overrides for the hour, date, minute capsule, second capsule, and rings/tick labels |
 | **Monitors** | Per-output toggles, display presets, scale-per-monitor, edge margin, bar padding |
 
@@ -201,7 +200,6 @@ All size sliders are **independent** — changing one does not change the others
 | Date size | `dateScale` | Fonts & sizes | Date and weekday block |
 | Minute capsule size | `minuteCapsuleScale` | Fonts & sizes | Minute capsule chrome and text |
 | Second capsule size | `secondCapsuleScale` | Fonts & sizes | Seconds capsule chrome and text |
-| Subtime size (legacy) | `subtimeScale` | Fonts & sizes | No current layout shows a separate subtime line — kept as a fallback default for `minuteCapsuleScale`/`secondCapsuleScale` on older configs |
 
 `perMonitorScale` (Monitors tab) only multiplies **layout size** (`scale`) by monitor height — not ring diameter, text sizes, or arc.
 
@@ -324,11 +322,10 @@ PY
 
 **Lowest cost:** turn on **Low power** or turn off **Seconds ring** (General tab).
 
-**If rings or placement misbehave on your hardware,** two advanced keys (not in the GUI) restore the pre-1.2 behaviour — see the [Settings reference](docs/settings-reference.md#advanced-troubleshooting):
+**If rings misbehave on your hardware,** an advanced key (not in the GUI) restores the pre-1.2 renderer — see the [Settings reference](docs/settings-reference.md#advanced-troubleshooting):
 
 ```json
-"renderer": "canvas",
-"compactSurface": false
+"renderer": "canvas"
 ```
 
 The canvas renderer is also used automatically if the ring shader can't be loaded on your system.

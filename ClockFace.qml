@@ -15,7 +15,6 @@ Item {
   property real scaleFactor: 1
   property real hourScaleFactor: 1
   property real dateScaleFactor: 1
-  property real subtimeScaleFactor: 1
   property real ringLabelScaleFactor: 1
   property real minuteCapsuleScaleFactor: 1
   property real secondCapsuleScaleFactor: 1
@@ -85,7 +84,6 @@ Item {
   readonly property real layoutScale: Clock.clampScale(face.scaleFactor)
   readonly property real hourScale: Clock.clampTextScale(face.hourScaleFactor)
   readonly property real dateScale: Clock.clampTextScale(face.dateScaleFactor)
-  readonly property real subtimeScale: Clock.clampTextScale(face.subtimeScaleFactor)
   readonly property real ringLabelScale: Clock.clampTextScale(face.ringLabelScaleFactor)
   readonly property real minuteCapsuleScale: Clock.clampTextScale(face.minuteCapsuleScaleFactor)
   readonly property real secondCapsuleScale: Clock.clampTextScale(face.secondCapsuleScaleFactor)
@@ -126,8 +124,8 @@ Item {
     : 0
   readonly property real dateColumnH: Math.max(Clock.dateColumnHeight(face.use24h, face.dateScale),
     face.measureText ? Math.max(dateAboveCol.implicitHeight, dateBelowCol.implicitHeight) : 0)
-  readonly property real subtimeH: Math.round(13 * face.subtimeScale)
-  readonly property int columnSpacing: Math.round(7 * Math.max(face.hourScale, face.dateScale, face.subtimeScale))
+  readonly property real subtimeH: 13
+  readonly property int columnSpacing: Math.round(7 * Math.max(face.hourScale, face.dateScale, 1))
   readonly property real hourOnlyH: Math.max(face.hourSize + Math.round(12 * face.hourScale),
     face.measureText ? digitalRow.implicitHeight : 0)
   readonly property real minuteCapsuleAngle: face.spec.singleCapsule

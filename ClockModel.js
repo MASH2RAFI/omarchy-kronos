@@ -121,6 +121,7 @@ function clampRingArcDegrees(value, position) {
   return clampNumber(n, fallback, 30, 360, true)
 }
 
+// Reads the pre-ringTransparency minute/second opacity keys from old configs; never written back.
 function readRingTransparency(entry) {
   if (!entry) return 1
   if (entry.ringTransparency !== undefined && entry.ringTransparency !== null)
@@ -135,7 +136,7 @@ function readRingTransparency(entry) {
 // touch these, and a snapshot never stores them (or itself, recursively).
 var LAYOUT_PRESET_EXCLUDED_KEYS = [
   "screenMode", "selectedMonitors", "perMonitorScale", "scaleReferenceHeight",
-  "clockEnabled", "lowPower", "renderer", "compactSurface", "savedLayouts"
+  "clockEnabled", "lowPower", "renderer", "savedLayouts"
 ]
 
 function normalizeSavedLayouts(value) {
@@ -230,6 +231,7 @@ function mergeSettings(pluginId, base, updates) {
   return readSettings(settingsToEntry(pluginId, merged))
 }
 
+// minute/secondCapsuleScale fall back to subtimeScale, which only old saved configs still carry.
 function readSettings(entry) {
   entry = entry || {}
   var position = String(entry.position || "top-right")
@@ -237,7 +239,6 @@ function readSettings(entry) {
     scale: clampScale(entry.scale !== undefined ? entry.scale : 1),
     hourScale: readTextScale(entry, "hourScale", null, 0.75),
     dateScale: readTextScale(entry, "dateScale", "hourScale"),
-    subtimeScale: readTextScale(entry, "subtimeScale", "hourScale"),
     ringLabelScale: readTextScale(entry, "ringLabelScale", "scale"),
     minuteCapsuleScale: readTextScale(entry, "minuteCapsuleScale", "subtimeScale", 1.7),
     secondCapsuleScale: readTextScale(entry, "secondCapsuleScale", "subtimeScale"),
@@ -272,7 +273,6 @@ function readSettings(entry) {
     showSeconds: entry.showSeconds !== false,
     lowPower: entry.lowPower === true,
     renderer: entry.renderer === "canvas" ? "canvas" : "shader",
-    compactSurface: entry.compactSurface !== false,
     showDate: entry.showDate !== false,
     clockEnabled: entry.clockEnabled !== false,
     accentMode: String(entry.accentMode || "theme"),
@@ -301,7 +301,6 @@ function settingsToEntry(pluginId, settings) {
     scale: settings.scale,
     hourScale: settings.hourScale,
     dateScale: settings.dateScale,
-    subtimeScale: settings.subtimeScale,
     ringLabelScale: settings.ringLabelScale,
     minuteCapsuleScale: settings.minuteCapsuleScale,
     secondCapsuleScale: settings.secondCapsuleScale,
@@ -336,7 +335,6 @@ function settingsToEntry(pluginId, settings) {
     showSeconds: settings.showSeconds,
     lowPower: settings.lowPower,
     renderer: settings.renderer,
-    compactSurface: settings.compactSurface,
     showDate: settings.showDate,
     clockEnabled: settings.clockEnabled,
     accentMode: settings.accentMode,
@@ -348,8 +346,6 @@ function settingsToEntry(pluginId, settings) {
     ringGap: settings.ringGap,
     ringArcDegrees: settings.ringArcDegrees,
     ringTransparency: settings.ringTransparency,
-    minuteRingOpacity: settings.ringTransparency,
-    secondRingOpacity: settings.ringTransparency,
     screenMode: settings.screenMode,
     selectedMonitors: (settings.selectedMonitors || []).slice(),
     perMonitorScale: settings.perMonitorScale,

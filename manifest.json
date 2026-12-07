@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "mash2rafi.kronos",
   "name": "Kronos",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "MASH2RAFI",
   "license": "MIT",
   "description": "Desktop clock with smooth minute/second orbital rings or a unified digital readout, independent sizing controls, per-component customization, and a four-tab GUI settings panel on the wallpaper layer",
@@ -41,13 +41,6 @@
       "label": "Date size",
       "defaultValue": 1,
       "description": "Date block from 0.5 to 2.5"
-    },
-    {
-      "key": "subtimeScale",
-      "type": "number",
-      "label": "Subtime size (legacy)",
-      "defaultValue": 1,
-      "description": "Legacy sizing control — no current layout shows a separate subtime line; kept as a compatibility fallback for older saved configs"
     },
     {
       "key": "minuteCapsuleScale",
@@ -111,13 +104,6 @@
       "description": "shader (rings drawn once and rotated on the GPU) or canvas (repainted every tick). Advanced, for troubleshooting; the canvas is also used automatically if the shader cannot load."
     },
     {
-      "key": "compactSurface",
-      "type": "boolean",
-      "label": "Compact surface (advanced)",
-      "defaultValue": true,
-      "description": "Size the clock's layer surface to the clock instead of the whole screen. Advanced, for troubleshooting; false restores the full-screen surface."
-    },
-    {
       "key": "showDate",
       "type": "boolean",
       "label": "Show date block",
@@ -164,20 +150,6 @@
       "label": "Ring transparency",
       "defaultValue": 1,
       "description": "Ring visibility for both minute and seconds rings (0–100%)"
-    },
-    {
-      "key": "minuteRingOpacity",
-      "type": "number",
-      "label": "Minute ring opacity",
-      "defaultValue": 1,
-      "description": "Legacy — use ringTransparency instead"
-    },
-    {
-      "key": "secondRingOpacity",
-      "type": "number",
-      "label": "Seconds ring opacity",
-      "defaultValue": 1,
-      "description": "Legacy — use ringTransparency instead"
     },
     {
       "key": "margin",

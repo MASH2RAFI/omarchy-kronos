@@ -7,7 +7,6 @@ Every key Kronos reads from its plugin entry in `~/.config/omarchy/shell.json`. 
 | `scale` | number | `1` | Layout size — capsule chrome and dial padding (`0.5`–`2.5`) |
 | `hourScale` | number | `0.75` | Hour numeral (`0.5`–`2.5`) |
 | `dateScale` | number | `1` | Date block (`0.5`–`2.5`) |
-| `subtimeScale` | number | `1` | Legacy — no current layout shows a separate subtime line |
 | `minuteCapsuleScale` | number | `1.7` | Minute capsule chrome and text (`0.5`–`2.5`) |
 | `secondCapsuleScale` | number | `1` | Seconds capsule chrome and text (`0.5`–`2.5`) |
 | `ringLabelScale` | number | `1` | Ring tick labels 00–59 (`0.5`–`2.5`) |
@@ -40,12 +39,11 @@ Every key Kronos reads from its plugin entry in `~/.config/omarchy/shell.json`. 
 
 ## Advanced (troubleshooting)
 
-Not shown in the GUI and not captured by saved layouts. Both default to the fast 1.2 behaviour; set them only to work around a problem on specific hardware.
+Not shown in the GUI and not captured by saved layouts. It defaults to the fast 1.2 behaviour; set it only to work around a problem on specific hardware.
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `renderer` | string | `shader` | `shader` — rings drawn once and rotated on the GPU. `canvas` — the pre-1.2 renderer that repaints every tick. Kronos also falls back to `canvas` automatically (with one log warning) if the ring shader can't load. |
-| `compactSurface` | boolean | `true` | `true` — each clock's layer surface is sized to the clock. `false` — the pre-1.2 full-screen transparent surface. |
 
 ## Per-component overrides (Components tab)
 
@@ -68,5 +66,5 @@ All color keys are `#RRGGBB` hex strings; empty (`""`) means "use the theme." Al
 | `minuteRingColor` / `secondRingColor` | string | `""` | Overrides that ring's dot color |
 | `ringLabelColor` | string | `""` | Overrides both rings' tick-label color; empty matches each ring's own dot color |
 
-Omitted keys fall back sensibly: `dateScale` / `subtimeScale` inherit `hourScale`; `ringLabelScale` inherits `scale`; `minuteCapsuleScale` / `secondCapsuleScale` inherit `subtimeScale` on first load.
+Omitted keys fall back sensibly: `dateScale` inherits `hourScale`; `ringLabelScale` inherits `scale`; `minuteCapsuleScale` / `secondCapsuleScale` inherit an old `subtimeScale` if one is present.
 

@@ -391,7 +391,6 @@ Item {
                   scaleFactor: root.draft.scale * 0.38
                   hourScaleFactor: root.draft.hourScale
                   dateScaleFactor: root.draft.dateScale
-                  subtimeScaleFactor: root.draft.subtimeScale
                   ringLabelScaleFactor: root.draft.ringLabelScale
                   minuteCapsuleScaleFactor: root.draft.minuteCapsuleScale
                   secondCapsuleScaleFactor: root.draft.secondCapsuleScale
@@ -870,24 +869,6 @@ Item {
               SettingsSlider {
                 width: parent.width
                 bar: root.fakeBar
-                label: "Subtime size (legacy)"
-                helpText: "Legacy — no current layout shows a separate subtime line; kept for older saved configs."
-                minimum: 0.5
-                maximum: 2.5
-                step: 0.05
-                value: root.draft.subtimeScale
-                valueText: root.draft.subtimeScale.toFixed(2) + "×"
-                onMoved: function(v) {
-                  root.patchDraft({ subtimeScale: Clock.roundScale(v) }, false)
-                }
-                onReleased: function(v) {
-                  root.patchDraft({ subtimeScale: Clock.roundScale(v) })
-                }
-              }
-
-              SettingsSlider {
-                width: parent.width
-                bar: root.fakeBar
                 label: "Minute capsule size"
                 helpText: "Minute capsule chrome and text scale together, independent of the seconds capsule."
                 minimum: 0.5
@@ -987,315 +968,149 @@ Item {
                 font.pixelSize: Style.font.caption
               }
 
-              Rectangle {
-                width: parent.width
-                height: hourCard.implicitHeight + Style.spacing.panelPadding * 2
-                radius: Style.cornerRadius
-                color: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.04)
-                border.color: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.12)
-                border.width: Math.max(1, Style.space(1))
+              ComponentCard {
+                title: "Hour"
 
-                Column {
-                  id: hourCard
-                  x: Style.spacing.panelPadding
-                  y: Style.spacing.panelPadding
-                  width: parent.width - Style.spacing.panelPadding * 2
-                  spacing: Style.spacing.md
+                Toggle {
+                  width: parent.width
+                  label: "Show hour"
+                  checked: root.draft.showHour
+                  onClicked: root.patchDraft({ showHour: !root.draft.showHour })
+                }
 
-                  PanelSectionHeader { width: parent.width; text: "Hour" }
+                FontDropdown {
+                  id: hourFontField
+                  width: parent.width
+                  label: "Hour font"
+                  value: root.draft.hourFont
+                  options: root.hourFontOptions
+                  maxVisibleRows: 6
+                  onChanged: function(v) { root.patchDraft({ hourFont: v }) }
+                }
 
-                  Toggle {
-                    width: parent.width
-                    label: "Show hour"
-                    checked: root.draft.showHour
-                    onClicked: root.patchDraft({ showHour: !root.draft.showHour })
-                  }
+                ColorField {
+                  width: parent.width
+                  label: "Hour color"
+                  helpText: "Overrides the theme-derived hour color."
+                  value: root.draft.hourColor
+                  onChanged: function(v) { root.patchDraft({ hourColor: v }) }
+                }
 
-                  FontDropdown {
-                    id: hourFontField
-                    width: parent.width
-                    label: "Hour font"
-                    value: root.draft.hourFont
-                    options: root.hourFontOptions
-                    maxVisibleRows: 6
-                    onChanged: function(v) { root.patchDraft({ hourFont: v }) }
-                  }
-
-                  ColorField {
-                    width: parent.width
-                    label: "Hour color"
-                    helpText: "Overrides the theme-derived hour color."
-                    value: root.draft.hourColor
-                    onChanged: function(v) { root.patchDraft({ hourColor: v }) }
-                  }
-
-                  Row {
-                    width: parent.width
-                    spacing: Style.spacing.md
-
-                    SettingsSlider {
-                      width: (parent.width - parent.spacing) / 2
-                      bar: root.fakeBar
-                      label: "Horizontal offset"
-                      minimum: -40
-                      maximum: 40
-                      step: 1
-                      value: root.draft.hourOffsetX
-                      valueText: Math.round(root.draft.hourOffsetX) + "px"
-                      onMoved: function(v) { root.patchDraft({ hourOffsetX: Math.round(v) }, false) }
-                      onReleased: function(v) { root.patchDraft({ hourOffsetX: Math.round(v) }) }
-                    }
-
-                    SettingsSlider {
-                      width: (parent.width - parent.spacing) / 2
-                      bar: root.fakeBar
-                      label: "Vertical offset"
-                      minimum: -40
-                      maximum: 40
-                      step: 1
-                      value: root.draft.hourOffsetY
-                      valueText: Math.round(root.draft.hourOffsetY) + "px"
-                      onMoved: function(v) { root.patchDraft({ hourOffsetY: Math.round(v) }, false) }
-                      onReleased: function(v) { root.patchDraft({ hourOffsetY: Math.round(v) }) }
-                    }
-                  }
+                SliderPair {
+                  bar: root.fakeBar
+                  draft: root.draft
+                  labelA: "Horizontal offset"; keyA: "hourOffsetX"
+                  labelB: "Vertical offset"; keyB: "hourOffsetY"
+                  onPatch: function(u, save) { root.patchDraft(u, save) }
                 }
               }
 
-              Rectangle {
-                width: parent.width
-                height: dateCard.implicitHeight + Style.spacing.panelPadding * 2
-                radius: Style.cornerRadius
-                color: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.04)
-                border.color: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.12)
-                border.width: Math.max(1, Style.space(1))
+              ComponentCard {
+                title: "Date"
 
-                Column {
-                  id: dateCard
-                  x: Style.spacing.panelPadding
-                  y: Style.spacing.panelPadding
-                  width: parent.width - Style.spacing.panelPadding * 2
-                  spacing: Style.spacing.md
+                FontDropdown {
+                  id: dateFontField
+                  width: parent.width
+                  label: "Date font"
+                  value: root.draft.dateFont
+                  options: root.dateFontOptions
+                  maxVisibleRows: 6
+                  onChanged: function(v) { root.patchDraft({ dateFont: v }) }
+                }
 
-                  PanelSectionHeader { width: parent.width; text: "Date" }
+                ColorField {
+                  width: parent.width
+                  label: "Date color"
+                  helpText: "Overrides the weekday line; date/AM-PM stay muted."
+                  value: root.draft.dateColor
+                  onChanged: function(v) { root.patchDraft({ dateColor: v }) }
+                }
 
-                  FontDropdown {
-                    id: dateFontField
-                    width: parent.width
-                    label: "Date font"
-                    value: root.draft.dateFont
-                    options: root.dateFontOptions
-                    maxVisibleRows: 6
-                    onChanged: function(v) { root.patchDraft({ dateFont: v }) }
-                  }
-
-                  ColorField {
-                    width: parent.width
-                    label: "Date color"
-                    helpText: "Overrides the weekday line; date/AM-PM stay muted."
-                    value: root.draft.dateColor
-                    onChanged: function(v) { root.patchDraft({ dateColor: v }) }
-                  }
-
-                  Row {
-                    width: parent.width
-                    spacing: Style.spacing.md
-
-                    SettingsSlider {
-                      width: (parent.width - parent.spacing) / 2
-                      bar: root.fakeBar
-                      label: "Horizontal offset"
-                      minimum: -40
-                      maximum: 40
-                      step: 1
-                      value: root.draft.dateOffsetX
-                      valueText: Math.round(root.draft.dateOffsetX) + "px"
-                      onMoved: function(v) { root.patchDraft({ dateOffsetX: Math.round(v) }, false) }
-                      onReleased: function(v) { root.patchDraft({ dateOffsetX: Math.round(v) }) }
-                    }
-
-                    SettingsSlider {
-                      width: (parent.width - parent.spacing) / 2
-                      bar: root.fakeBar
-                      label: "Vertical offset"
-                      minimum: -40
-                      maximum: 40
-                      step: 1
-                      value: root.draft.dateOffsetY
-                      valueText: Math.round(root.draft.dateOffsetY) + "px"
-                      onMoved: function(v) { root.patchDraft({ dateOffsetY: Math.round(v) }, false) }
-                      onReleased: function(v) { root.patchDraft({ dateOffsetY: Math.round(v) }) }
-                    }
-                  }
+                SliderPair {
+                  bar: root.fakeBar
+                  draft: root.draft
+                  labelA: "Horizontal offset"; keyA: "dateOffsetX"
+                  labelB: "Vertical offset"; keyB: "dateOffsetY"
+                  onPatch: function(u, save) { root.patchDraft(u, save) }
                 }
               }
 
-              Rectangle {
-                width: parent.width
-                height: minuteCapsuleCard.implicitHeight + Style.spacing.panelPadding * 2
-                radius: Style.cornerRadius
-                color: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.04)
-                border.color: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.12)
-                border.width: Math.max(1, Style.space(1))
+              ComponentCard {
+                title: "Minute capsule"
 
-                Column {
-                  id: minuteCapsuleCard
-                  x: Style.spacing.panelPadding
-                  y: Style.spacing.panelPadding
-                  width: parent.width - Style.spacing.panelPadding * 2
-                  spacing: Style.spacing.md
+                Toggle {
+                  width: parent.width
+                  label: "Show minute capsule"
+                  checked: root.draft.showMinuteCapsule
+                  onClicked: root.patchDraft({ showMinuteCapsule: !root.draft.showMinuteCapsule })
+                }
 
-                  PanelSectionHeader { width: parent.width; text: "Minute capsule" }
+                FontDropdown {
+                  id: minuteCapsuleFontField
+                  width: parent.width
+                  label: "Minute capsule font"
+                  value: root.draft.minuteCapsuleFont
+                  options: root.minuteCapsuleFontOptions
+                  maxVisibleRows: 6
+                  onChanged: function(v) { root.patchDraft({ minuteCapsuleFont: v }) }
+                }
 
-                  Toggle {
-                    width: parent.width
-                    label: "Show minute capsule"
-                    checked: root.draft.showMinuteCapsule
-                    onClicked: root.patchDraft({ showMinuteCapsule: !root.draft.showMinuteCapsule })
-                  }
+                ColorField {
+                  width: parent.width
+                  label: "Minute capsule color"
+                  helpText: "Overrides the minute capsule's text color."
+                  value: root.draft.minuteCapsuleColor
+                  onChanged: function(v) { root.patchDraft({ minuteCapsuleColor: v }) }
+                }
 
-                  FontDropdown {
-                    id: minuteCapsuleFontField
-                    width: parent.width
-                    label: "Minute capsule font"
-                    value: root.draft.minuteCapsuleFont
-                    options: root.minuteCapsuleFontOptions
-                    maxVisibleRows: 6
-                    onChanged: function(v) { root.patchDraft({ minuteCapsuleFont: v }) }
-                  }
-
-                  ColorField {
-                    width: parent.width
-                    label: "Minute capsule color"
-                    helpText: "Overrides the minute capsule's text color."
-                    value: root.draft.minuteCapsuleColor
-                    onChanged: function(v) { root.patchDraft({ minuteCapsuleColor: v }) }
-                  }
-
-                  Row {
-                    width: parent.width
-                    spacing: Style.spacing.md
-
-                    SettingsSlider {
-                      width: (parent.width - parent.spacing) / 2
-                      bar: root.fakeBar
-                      label: "Angle offset"
-                      minimum: -90
-                      maximum: 90
-                      step: 1
-                      value: root.draft.minuteCapsuleAngleOffset
-                      valueText: Math.round(root.draft.minuteCapsuleAngleOffset) + "°"
-                      onMoved: function(v) { root.patchDraft({ minuteCapsuleAngleOffset: Math.round(v) }, false) }
-                      onReleased: function(v) { root.patchDraft({ minuteCapsuleAngleOffset: Math.round(v) }) }
-                    }
-
-                    SettingsSlider {
-                      width: (parent.width - parent.spacing) / 2
-                      bar: root.fakeBar
-                      label: "Radius offset"
-                      minimum: -40
-                      maximum: 40
-                      step: 1
-                      value: root.draft.minuteCapsuleRadiusOffset
-                      valueText: Math.round(root.draft.minuteCapsuleRadiusOffset) + "px"
-                      onMoved: function(v) { root.patchDraft({ minuteCapsuleRadiusOffset: Math.round(v) }, false) }
-                      onReleased: function(v) { root.patchDraft({ minuteCapsuleRadiusOffset: Math.round(v) }) }
-                    }
-                  }
+                SliderPair {
+                  bar: root.fakeBar
+                  draft: root.draft
+                  labelA: "Angle offset"; keyA: "minuteCapsuleAngleOffset"; minA: -90; maxA: 90; unitA: "°"
+                  labelB: "Radius offset"; keyB: "minuteCapsuleRadiusOffset"
+                  onPatch: function(u, save) { root.patchDraft(u, save) }
                 }
               }
 
-              Rectangle {
-                width: parent.width
-                height: secondCapsuleCard.implicitHeight + Style.spacing.panelPadding * 2
-                radius: Style.cornerRadius
-                color: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.04)
-                border.color: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.12)
-                border.width: Math.max(1, Style.space(1))
+              ComponentCard {
+                title: "Second capsule"
 
-                Column {
-                  id: secondCapsuleCard
-                  x: Style.spacing.panelPadding
-                  y: Style.spacing.panelPadding
-                  width: parent.width - Style.spacing.panelPadding * 2
-                  spacing: Style.spacing.md
+                Toggle {
+                  width: parent.width
+                  label: "Show second capsule"
+                  checked: root.draft.showSecondCapsule
+                  onClicked: root.patchDraft({ showSecondCapsule: !root.draft.showSecondCapsule })
+                }
 
-                  PanelSectionHeader { width: parent.width; text: "Second capsule" }
+                FontDropdown {
+                  id: secondCapsuleFontField
+                  width: parent.width
+                  label: "Second capsule font"
+                  value: root.draft.secondCapsuleFont
+                  options: root.secondCapsuleFontOptions
+                  maxVisibleRows: 6
+                  onChanged: function(v) { root.patchDraft({ secondCapsuleFont: v }) }
+                }
 
-                  Toggle {
-                    width: parent.width
-                    label: "Show second capsule"
-                    checked: root.draft.showSecondCapsule
-                    onClicked: root.patchDraft({ showSecondCapsule: !root.draft.showSecondCapsule })
-                  }
+                ColorField {
+                  width: parent.width
+                  label: "Second capsule color"
+                  helpText: "Overrides the seconds capsule's text color."
+                  value: root.draft.secondCapsuleColor
+                  onChanged: function(v) { root.patchDraft({ secondCapsuleColor: v }) }
+                }
 
-                  FontDropdown {
-                    id: secondCapsuleFontField
-                    width: parent.width
-                    label: "Second capsule font"
-                    value: root.draft.secondCapsuleFont
-                    options: root.secondCapsuleFontOptions
-                    maxVisibleRows: 6
-                    onChanged: function(v) { root.patchDraft({ secondCapsuleFont: v }) }
-                  }
-
-                  ColorField {
-                    width: parent.width
-                    label: "Second capsule color"
-                    helpText: "Overrides the seconds capsule's text color."
-                    value: root.draft.secondCapsuleColor
-                    onChanged: function(v) { root.patchDraft({ secondCapsuleColor: v }) }
-                  }
-
-                  Row {
-                    width: parent.width
-                    spacing: Style.spacing.md
-
-                    SettingsSlider {
-                      width: (parent.width - parent.spacing) / 2
-                      bar: root.fakeBar
-                      label: "Angle offset"
-                      minimum: -90
-                      maximum: 90
-                      step: 1
-                      value: root.draft.secondCapsuleAngleOffset
-                      valueText: Math.round(root.draft.secondCapsuleAngleOffset) + "°"
-                      onMoved: function(v) { root.patchDraft({ secondCapsuleAngleOffset: Math.round(v) }, false) }
-                      onReleased: function(v) { root.patchDraft({ secondCapsuleAngleOffset: Math.round(v) }) }
-                    }
-
-                    SettingsSlider {
-                      width: (parent.width - parent.spacing) / 2
-                      bar: root.fakeBar
-                      label: "Radius offset"
-                      minimum: -40
-                      maximum: 40
-                      step: 1
-                      value: root.draft.secondCapsuleRadiusOffset
-                      valueText: Math.round(root.draft.secondCapsuleRadiusOffset) + "px"
-                      onMoved: function(v) { root.patchDraft({ secondCapsuleRadiusOffset: Math.round(v) }, false) }
-                      onReleased: function(v) { root.patchDraft({ secondCapsuleRadiusOffset: Math.round(v) }) }
-                    }
-                  }
+                SliderPair {
+                  bar: root.fakeBar
+                  draft: root.draft
+                  labelA: "Angle offset"; keyA: "secondCapsuleAngleOffset"; minA: -90; maxA: 90; unitA: "°"
+                  labelB: "Radius offset"; keyB: "secondCapsuleRadiusOffset"
+                  onPatch: function(u, save) { root.patchDraft(u, save) }
                 }
               }
 
-              Rectangle {
-                width: parent.width
-                height: ringsCard.implicitHeight + Style.spacing.panelPadding * 2
-                radius: Style.cornerRadius
-                color: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.04)
-                border.color: Qt.rgba(Commons.Color.foreground.r, Commons.Color.foreground.g, Commons.Color.foreground.b, 0.12)
-                border.width: Math.max(1, Style.space(1))
-
-                Column {
-                  id: ringsCard
-                  x: Style.spacing.panelPadding
-                  y: Style.spacing.panelPadding
-                  width: parent.width - Style.spacing.panelPadding * 2
-                  spacing: Style.spacing.md
-
-                  PanelSectionHeader { width: parent.width; text: "Rings & tick labels" }
+              ComponentCard {
+                title: "Rings & tick labels"
 
                   Toggle {
                     width: parent.width
@@ -1348,7 +1163,6 @@ Item {
                     onMoved: function(v) { root.patchDraft({ ringRotationOffset: Math.round(v) }, false) }
                     onReleased: function(v) { root.patchDraft({ ringRotationOffset: Math.round(v) }) }
                   }
-                }
               }
 
               Item {

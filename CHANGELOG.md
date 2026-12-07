@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.1
+
+### Fixed
+- Theme colors on Qt 6.12: QtQuick now ships its own `Color` type that shadowed the shell's `qs.Commons` `Color` singleton, so palette lookups resolved to `undefined`. All palette references are now `Commons.Color.*` (thanks @Harlock123, #2).
+- Kronos failed to load on current Omarchy because `qs.Ui` no longer provides `ScreenMoveRemap`. The unused remap guard was removed; the shell now handles output moves itself.
+
+### Changed
+- Removed the `compactSurface` troubleshooting key and the pre-1.2 full-screen surface path. The compact surface is now the only one, and it is re-mapped if the compositor closes it (monitor unplugged).
+- Settings panel: the five Components cards share one `ComponentCard` and `SliderPair`, so adding a setting is one line instead of a copied block.
+- Removed the legacy `subtimeScale` setting and its slider, and stopped writing `minuteRingOpacity` / `secondRingOpacity`. Old configs still migrate: a saved `subtimeScale` seeds the capsule sizes and the old opacities are averaged into `ringTransparency`.
+
+### Added
+- `node tools/test.js`: checks that `manifest.json`, `PluginConfig.defaultSettings()` and `ClockModel.readSettings()` agree, that settings round-trip, clamping, saved layouts and monitor selection.
+
 ## 1.2.0
 
 ### Performance
