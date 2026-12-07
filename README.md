@@ -277,7 +277,7 @@ The clock uses Omarchy's standard **`Variants { model: Quickshell.screens }`** p
 | **Per-screen sizing** | Ring radius fits both the monitor's height **and** width (ultrawide, portrait, small laptop) |
 | **Scaled & high-refresh outputs** | Ring textures are captured at the output's device pixel ratio, so labels stay sharp at 1.25×, 1.5× and 2×; the ring tick stays capped at 60 Hz on 120/144/240 Hz panels |
 | **Bar insets** | Top/left/right/bottom bar clearance applies only when the clock anchor shares that edge |
-| **Hotplug / layout changes** | `ScreenMoveRemap` hides the layer briefly while Hyprland moves outputs, then restores |
+| **Hotplug / layout changes** | Handled by the shell and Hyprland; Kronos no longer hides the layer itself |
 | **Placement clamp** | Clock is kept fully on-screen even when the combined dial + hour block is large; its reported size covers everything it draws (hour, date and offsets), so no position clips it |
 
 There is no per-monitor position config — the same position and scale apply to all outputs, but each screen computes its own fit from its resolution. Open **Monitors** to toggle which outputs show the clock (always-visible toggles per output), set per-monitor scaling, edge margin, and bar padding. Use **Quick preset** for all monitors, focused, primary/internal, or external-only rules.

@@ -130,7 +130,6 @@ Item {
       readonly property bool clockVisible: screenActive
         && root.cfg.clockEnabled !== false
         && root.shouldShowOnScreen(modelData)
-        && !remapGuard.remapping
 
       // Compact surface (default): the layer surface is only the clock plus its
       // click padding and the compositor places it via anchors + margins, so a
@@ -174,11 +173,6 @@ Item {
         Math.ceil(clockFace.implicitHeight + panel.padTop + panel.padBottom))
       color: "transparent"
       updatesEnabled: clockVisible
-
-      ScreenMoveRemap {
-        id: remapGuard
-        window: panel
-      }
 
       WlrLayershell.namespace: "MASH2RAFI-kronos"
       WlrLayershell.layer: WlrLayer.Bottom
